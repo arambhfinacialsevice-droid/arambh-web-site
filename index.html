@@ -1,0 +1,176 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arambh Financial Service</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+  <!-- Navbar -->
+  <nav class="bg-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="flex justify-between">
+        <div class="flex items-center space-x-7">
+          <div>
+            <a href="#" class="flex items-center py-4 px-2">
+              <img src="YOUR_LOGO_URL_HERE" alt="Arambh Financial Service Logo" class="h-12">
+            </a>
+          </div>
+          <div class="hidden md:flex items-center space-x-1">
+            <a href="#home" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-500 transition duration-300">Home</a>
+            <a href="#about" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-500 transition duration-300">About</a>
+            <a href="#services" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-500 transition duration-300">Services</a>
+            <a href="#contact" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-500 transition duration-300">Contact</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section id="home" class="bg-blue-500 text-white">
+    <div class="max-w-6xl mx-auto px-4 py-20 text-center">
+      <h1 class="text-4xl md:text-5xl font-bold mb-4">Welcome to Arambh Financial Service</h1>
+      <p class="text-lg md:text-xl mb-6">Your trusted partner for financial planning and wealth management.</p>
+      <a href="#services" class="bg-white text-blue-500 font-semibold py-2 px-4 rounded hover:bg-gray-200 transition duration-300">Explore Services</a>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="py-20">
+    <div class="max-w-6xl mx-auto px-4">
+      <h2 class="text-3xl font-bold text-center mb-8">About Us</h2>
+      <p class="text-lg text-gray-600 text-center">Arambh Financial Service is dedicated to helping individuals and businesses achieve their financial goals. With years of expertise, we provide personalized solutions in financial planning, investment, and insurance to secure your future.</p>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section id="services" class="bg-white py-20">
+    <div class="max-w-6xl mx-auto px-4">
+      <h2 class="text-3xl font-bold text-center mb-8">Our Services</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="bg-gray-100 p-6 rounded-lg shadow-md">
+          <h3 class="text-xl font-semibold mb-2">Home Loan</h3>
+          <p class="text-gray-600">Affordable financing options to help you own your dream home.</p>
+        </div>
+        <div class="bg-gray-100 p-6 rounded-lg shadow-md">
+          <h3 class="text-xl font-semibold mb-2">Mortgage Loan</h3>
+          <p class="text-gray-600">Flexible mortgage plans tailored to your property needs.</p>
+        </div>
+        <div class="bg-gray-100 p-6 rounded-lg shadow-md">
+          <h3 class="text-xl font-semibold mb-2">Credit Card Swipe</h3>
+          <p class="text-gray-600">Convenient credit solutions for your financial transactions.</p>
+        </div>
+        <div class="bg-gray-100 p-6 rounded-lg shadow-md">
+          <h3 class="text-xl font-semibold mb-2">Car Loan</h3>
+          <p class="text-gray-600">Easy financing for purchasing your new or used vehicle.</p>
+        </div>
+        <div class="bg-gray-100 p-6 rounded-lg shadow-md">
+          <h3 class="text-xl font-semibold mb-2">Life Insurance</h3>
+          <p class="text-gray-600">Comprehensive plans to secure your family's future.</p>
+        </div>
+        <div class="bg-gray-100 p-6 rounded-lg shadow-md">
+          <h3 class="text-xl font-semibold mb-2">Health Insurance</h3>
+          <p class="text-gray-600">Tailored coverage for your healthcare needs.</p>
+        </div>
+        <div class="bg-gray-100 p-6 rounded-lg shadow-md">
+          <h3 class="text-xl font-semibold mb-2">Vehicle Insurance</h3>
+          <p class="text-gray-600">Protection plans for your car or other vehicles.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="py-20">
+    <div class="max-w-6xl mx-auto px-4">
+      <h2 class="text-3xl font-bold text-center mb-8">Contact Us</h2>
+      <div class="max-w-lg mx-auto">
+        <div class="bg-white p-6 rounded-lg shadow-md text-center">
+          <p class="text-lg text-gray-600 mb-4">Phone: 7600159594</p>
+          <p class="text-lg text-gray-600 mb-4">Email: arambhfinacialsevice@gmail.com</p>
+          <p class="text-lg text-gray-600 mb-4">Address: 32, First Floor, Khodiyar Krupa Society, Sarthana Jakat Naka, B/S DGVCL Office, Surat - 395006</p>
+          <div>
+            <div class="mb-4">
+              <label for="name" class="block text-gray-700">Name</label>
+              <input type="text" id="name" class="w-full p-2 border rounded" placeholder="Your name">
+            </div>
+            <div class="mb-4">
+              <label for="email" class="block text-gray-700">Email</label>
+              <input type="email" id="email" class="w-full p-2 border rounded" placeholder="Your email">
+            </div>
+            <div class="mb-4">
+              <label for="message" class="block text-gray-700">Message</label>
+              <textarea id="message" class="w-full p-2 border rounded" rows="4" placeholder="Your message"></textarea>
+            </div>
+            <button class="bg-blue-500 text-white font-semibold py-2 px-4 rounded hover:bg-blue-600 transition duration-300">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Location Section -->
+  <section id="location" class="py-20 bg-white">
+    <div class="max-w-6xl mx-auto px-4">
+      <h2 class="text-3xl font-bold text-center mb-8">Our Location</h2>
+      <div class="w-full h-64 bg-gray-300 text-center flex items-center justify-center">
+        <p class="text-gray-600">Static Map Placeholder: Visit <a href="https://maps.app.goo.gl/fRAgXHDqhgsgUxYD6" target="_blank">https://maps.app.goo.gl/fRAgXHDqhgsgUxYD6</a> for directions.</p>
+      </div>
+      <p class="text-center mt-4 text-gray-600">Find us at 32, First Floor, Khodiyar Krupa Society, Sarthana Jakat Naka, B/S DGVCL Office, Surat - 395006</p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-gray-800 text-white py-6">
+    <div class="max-w-6xl mx-auto px-4 text-center">
+      <p class="mb-2">Follow us: 
+        <a href="#" class="text-blue-400 hover:text-blue-300 mx-2">Facebook</a>
+        <a href="#" class="text-blue-400 hover:text-blue-300 mx-2">Twitter</a>
+        <a href="#" class="text-blue-400 hover:text-blue-300 mx-2">LinkedIn</a>
+      </p>
+      <p>&copy; 2025 Arambh Financial Service. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>
